@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "xLink",
+  "version": "0.20260111.0",
+  "description": "右クリックメニューからタイトル/URLを指定形式でクリップボードにコピー",
+  "permissions": [
+    "contextMenus",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
