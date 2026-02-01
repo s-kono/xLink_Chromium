@@ -15,6 +15,32 @@ chrome.runtime.onInstalled.addListener(() => {
     contexts: ["page"]
   });
 
+  // 派生プレーン: 絵文字付きバリエーション
+  chrome.contextMenus.create({
+    id: "xlink-link",
+    parentId: "xlink-root",
+    title: 'Link: "🔗 <title> <url>"',
+    contexts: ["page"]
+  });
+  chrome.contextMenus.create({
+    id: "xlink-movie",
+    parentId: "xlink-root",
+    title: 'Movie: "🎥 <title> <url>"',
+    contexts: ["page"]
+  });
+  chrome.contextMenus.create({
+    id: "xlink-tv",
+    parentId: "xlink-root",
+    title: 'TV: "📺 <title> <url>"',
+    contexts: ["page"]
+  });
+  chrome.contextMenus.create({
+    id: "xlink-book",
+    parentId: "xlink-root",
+    title: 'Book: "📕 <title> <url>"',
+    contexts: ["page"]
+  });
+
   // サブメニュー: リッチテキスト (Hyperlink)
   chrome.contextMenus.create({
     id: "xlink-rich1",
@@ -38,6 +64,10 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   let mode;
   if (info.menuItemId === "xlink-rich1") mode = "html1";
   else if (info.menuItemId === "xlink-rich2") mode = "html2";
+  else if (info.menuItemId === "xlink-link") mode = "plain-link";
+  else if (info.menuItemId === "xlink-movie") mode = "plain-movie";
+  else if (info.menuItemId === "xlink-tv") mode = "plain-tv";
+  else if (info.menuItemId === "xlink-book") mode = "plain-book";
   else mode = "plain";
 
   const title = tab.title || "";
@@ -63,6 +93,18 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         .replace(/>/g, "&gt;");
 
     const plain = `${titleArg} ${urlArg}`;
+    const plainLink = `🔗 ${titleArg} ${urlArg}`;
+    const plainMovie = `🎥 ${titleArg} ${urlArg}`;
+    const plainTV = `📺 ${titleArg} ${urlArg}`;
+    const plainBook = `📕 ${titleArg} ${urlArg}`;
+
+    // plain のバリエーション選択
+    let plainToWrite = plain;
+    if (modeArg === "plain-link") plainToWrite = plainLink;
+    else if (modeArg === "plain-movie") plainToWrite = plainMovie;
+    else if (modeArg === "plain-tv") plainToWrite = plainTV;
+    else if (modeArg === "plain-book") plainToWrite = plainBook;
+
     const html1 = `<a href="${escapeAttr(urlArg)}">${escapeHtml(titleArg)}</a>`;
     const html2 = `<a href="${escapeAttr(urlArg)}">${escapeHtml(titleArg)} : ${escapeHtml(urlArg)}</a>`;
 
@@ -72,17 +114,18 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         if (modeArg === "html1" || modeArg === "html2") {
           const htmlToWrite = modeArg === "html2" ? html2 : html1;
           const blobHtml = new Blob([htmlToWrite], { type: "text/html" });
-          const blobPlain = new Blob([plain], { type: "text/plain" });
+          const blobPlain = new Blob([plainToWrite], { type: "text/plain" });
           const item = new ClipboardItem({
             "text/html": blobHtml,
             "text/plain": blobPlain
           });
           navigator.clipboard.write([item]).catch((e) => {
-            fallbackCopy(modeArg, plain, htmlToWrite);
+            fallbackCopy(modeArg, plainToWrite, htmlToWrite);
           });
         } else {
-          navigator.clipboard.writeText(plain).catch((e) => {
-            fallbackCopy(modeArg, plain, html2);
+          navigator.clipboard.writeText(plainToWrite).catch((e) => {
+            // HTML フォールバックには html2 を渡す（元実装の意図を維持）
+            fallbackCopy(modeArg, plainToWrite, html2);
           });
         }
         return;

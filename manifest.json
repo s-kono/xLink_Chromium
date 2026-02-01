@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "xLink",
-  "version": "0.20260111.0",
+  "version": "0.20260201.0",
   "description": "右クリックメニューからタイトル/URLを指定形式でクリップボードにコピー",
   "permissions": [
     "contextMenus",
